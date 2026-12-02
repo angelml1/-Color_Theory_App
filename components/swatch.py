@@ -1,4 +1,4 @@
-# singular color swatch on palette
+# singular color swatch on color wheel page
 import flet as ft
 
 def swatch(hex_color: str, selected: bool = False, on_click=None,
@@ -13,8 +13,8 @@ def swatch(hex_color: str, selected: bool = False, on_click=None,
         return body
 
     x_button = ft.Container(
-        content=ft.Icon(ft.Icons.CLOSE, size=12, color="#ffffff"),
-        width=18, height=18, border_radius=9,
+        content=ft.Icon(ft.Icons.CLOSE, size=22, color="#ffffff"),
+        width=28, height=28, border_radius=14,
         bgcolor="#333333", border=ft.Border.all(1, "#ffffff"),
         alignment=ft.Alignment.CENTER,
         right=2, top=2, visible=False,

@@ -7,7 +7,7 @@ from components.swatch import swatch
 from palette_library import add_palette, load_palettes, next_palette_name
 
 PANEL_WIDTH = 150
-SWATCH_SIZE = 40
+SWATCH_SIZE = 70
 
 
 def palette_sidebar(palette) -> ft.Control:

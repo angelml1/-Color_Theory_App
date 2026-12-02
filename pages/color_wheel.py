@@ -48,15 +48,20 @@ def build(palette) -> ft.Control:
         alignment=ft.MainAxisAlignment.CENTER,
     )
     manual_box = ft.Column(
-        [ft.Text("Click a color to add it to (or remove it from) your palette"),
-         suggestion_row],
+        [suggestion_row,
+         ft.Text("Click a color to add it to (or remove it from) your palette", italic=True)],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
     generate_box = ft.Column(
-        [ft.Text("Preview"), preview_row,
+        [preview_row,
+         ft.Text("Note: clicking 'Generate' will replace your current palette", italic=True),
          ft.FilledButton("Generate", on_click=lambda e: generate())],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
+    manual_description = ft.Text("Manual mode allows you to build your palette one-by-one", weight=ft.FontWeight.BOLD,
+            size=14,)
+    generate_description = ft.Text("Generate mode builds the whole palette for you", weight=ft.FontWeight.BOLD,
+            size=14,)
 
     # --- logic -------------------------------------------------------------
     def colors() -> list[str]:
@@ -94,7 +99,9 @@ def build(palette) -> ft.Control:
         cols = colors()
 
         manual_box.visible = manual
+        manual_description.visible = manual
         generate_box.visible = not manual
+        generate_description.visible = not manual
         count_row.visible = s["kind"] == "monochromatic"
 
         suggestion_row.controls = [
@@ -168,6 +175,8 @@ def build(palette) -> ft.Control:
 
     root = ft.Column(
         [ft.Row([mode], alignment=ft.MainAxisAlignment.CENTER),
+         manual_description,
+         generate_description,
          wheel.control,
          ft.Row([color_input, codes_row], alignment=ft.MainAxisAlignment.CENTER,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER, spacing=24, wrap=True),

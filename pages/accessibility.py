@@ -16,7 +16,7 @@ from education.vision_info import CONDITION_INFO, DISCLAIMER, OVERVIEW
 GOOD, BAD = "#2e7d32", "#c62828"
 SAMPLE = "The quick brown fox jumped over the lazy dog"
 ROWS = [
-    ("aa_normal", "AA Normal text(4.5:1)"),
+    ("aa_normal", "AA Normal text (4.5:1)"),
     ("aa_large", "AA Large text (3:1)"),
     ("aa_ui", "AA UI components and graphics (3:1)"),
     ("aaa_normal", "AAA Normal text (7:1)"),
