@@ -1,8 +1,46 @@
+import asyncio
 from copy import deepcopy
+from io import BytesIO
 from types import SimpleNamespace
+
+from PIL import Image
 
 from palette_state import Palette
 from pages import home
+
+
+def test_palette_jpeg_contains_saved_colors():
+    data = home.palette_jpeg("Evening", ["#123456", "#abcdef"])
+    image = Image.open(BytesIO(data))
+
+    assert image.format == "JPEG"
+    assert image.mode == "RGB"
+    assert image.width >= 520
+    assert max(abs(a - b) for a, b in zip(image.getpixel((94, 130)), (18, 52, 86))) <= 2
+
+
+def test_export_button_downloads_jpg(monkeypatch):
+    monkeypatch.setattr(
+        home, "load_palettes",
+        lambda: [{"name": "Evening Palette", "colors": ["#123456", "#abcdef"]}],
+    )
+    page = SimpleNamespace(services=[])
+    root = home.build(Palette(), page)
+    picker = page.services[0]
+    calls = []
+
+    async def save_file(**kwargs):
+        calls.append(kwargs)
+        return "Evening_Palette.jpg"
+
+    monkeypatch.setattr(picker, "save_file", save_file)
+    saved_row = root.content.controls[6]
+    download_button = saved_row.content.controls[-2]
+    asyncio.run(download_button.on_click(None))
+
+    assert calls[0]["file_name"] == "Evening_Palette.jpg"
+    assert calls[0]["allowed_extensions"] == ["jpg", "jpeg"]
+    assert Image.open(BytesIO(calls[0]["src_bytes"])).format == "JPEG"
 
 
 def test_home_saved_palette_is_available_after_rebuild(monkeypatch):

@@ -1,10 +1,46 @@
+import io
 import re
 
 import flet as ft
+from PIL import Image, ImageDraw, ImageFont
 
 from components.swatch import swatch
 from palette_library import load_palettes, save_palettes, subscribe_palettes
 from palette_state import MAX_COLORS
+
+
+def palette_jpeg(name: str, colors: list[str]) -> bytes:
+    margin = 24
+    swatch_width = 140
+    swatch_height = 150
+    gap = 12
+    width = max(520, margin * 2 + len(colors) * swatch_width
+                + max(len(colors) - 1, 0) * gap)
+    image = Image.new("RGB", (width, 260), "white")
+    draw = ImageDraw.Draw(image)
+    title_font = ImageFont.load_default(size=24)
+    label_font = ImageFont.load_default(size=16)
+    draw.text((margin, 22), name, fill="#222222", font=title_font)
+
+    for index, color in enumerate(colors):
+        x = margin + index * (swatch_width + gap)
+        draw.rounded_rectangle(
+            (x, 64, x + swatch_width, 64 + swatch_height),
+            radius=10,
+            fill=color,
+        )
+        label = color.upper()
+        label_width = draw.textlength(label, font=label_font)
+        draw.text(
+            (x + (swatch_width - label_width) / 2, 224),
+            label,
+            fill="#333333",
+            font=label_font,
+        )
+
+    output = io.BytesIO()
+    image.save(output, format="JPEG", quality=92, optimize=True)
+    return output.getvalue()
 
 
 def build(palette, page: ft.Page, navigate=None) -> ft.Control:
@@ -138,6 +174,11 @@ def build(palette, page: ft.Page, navigate=None) -> ft.Control:
             def finish_rename(e, index=index, name_field=name_field):
                 rename_saved(index, name_field.value or "")
 
+            def export_handler(item=item):
+                 async def on_click(e):
+                     await export_saved(item)
+                 return on_click
+
             rename_button.on_click = start_rename
             save_name_button.on_click = finish_rename
             name_field.on_submit = finish_rename
@@ -184,8 +225,8 @@ def build(palette, page: ft.Page, navigate=None) -> ft.Control:
                             ),
                             ft.IconButton(
                                 icon=ft.Icons.DOWNLOAD,
-                                tooltip="Export palette",
-                                on_click=lambda e, item=item: export_saved(item),
+                                tooltip="Download palette as JPG",
+                                on_click=export_handler(),
                             ),
                             ft.IconButton(
                                 icon=ft.Icons.DELETE_OUTLINE,
@@ -268,13 +309,20 @@ def build(palette, page: ft.Page, navigate=None) -> ft.Control:
     async def export_saved(item):
         safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", item["name"]).strip("._")
         safe_name = safe_name or "palette"
-        content = "\n".join(item["colors"]) + "\n"
-        await picker.save_file(
-            dialog_title="Export palette",
-            file_name=f"{safe_name}.txt",
-            allowed_extensions=["txt"],
-            src_bytes=content.encode("utf-8"),
-        )
+        content = palette_jpeg(item["name"], item["colors"])
+        try:
+            destination = await picker.save_file(
+                dialog_title="Download palette as JPG",
+                file_name=f"{safe_name}.jpg",
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["jpg", "jpeg"],
+                src_bytes=content,
+            )
+        except Exception:
+            set_status(f"Couldn't download {item['name']} as JPG.")
+            return
+        if destination:
+            set_status(f"Downloaded {item['name']} as JPG.")
 
     palette.subscribe(render)
     list_view = ft.Column(
