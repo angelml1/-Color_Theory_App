@@ -1,31 +1,70 @@
+import io
 import re
 
 import flet as ft
+from PIL import Image, ImageDraw, ImageFont
 
 from components.swatch import swatch
-from palette_library import (load_palettes, next_palette_name, save_palettes,
-                             subscribe_palettes)
+from palette_library import load_palettes, save_palettes, subscribe_palettes
 from palette_state import MAX_COLORS
 
 
-def build(palette, page: ft.Page) -> ft.Control:
+def palette_jpeg(name: str, colors: list[str]) -> bytes:
+    margin = 24
+    swatch_width = 140
+    swatch_height = 150
+    gap = 12
+    width = max(520, margin * 2 + len(colors) * swatch_width
+                + max(len(colors) - 1, 0) * gap)
+    image = Image.new("RGB", (width, 260), "white")
+    draw = ImageDraw.Draw(image)
+    title_font = ImageFont.load_default(size=24)
+    label_font = ImageFont.load_default(size=16)
+    draw.text((margin, 22), name, fill="#222222", font=title_font)
+
+    for index, color in enumerate(colors):
+        x = margin + index * (swatch_width + gap)
+        draw.rounded_rectangle(
+            (x, 64, x + swatch_width, 64 + swatch_height),
+            radius=10,
+            fill=color,
+        )
+        label = color.upper()
+        label_width = draw.textlength(label, font=label_font)
+        draw.text(
+            (x + (swatch_width - label_width) / 2, 224),
+            label,
+            fill="#333333",
+            font=label_font,
+        )
+
+    output = io.BytesIO()
+    image.save(output, format="JPEG", quality=92, optimize=True)
+    return output.getvalue()
+
+
+def build(palette, page: ft.Page, navigate=None) -> ft.Control:
     saved_palettes = load_palettes()
     picker = ft.FilePicker()
     page.services.append(picker)
 
     status = ft.Text(size=12, color=ft.Colors.GREY_700)
     current_count = ft.Text(size=12, color=ft.Colors.GREY_700)
-    current_swatches = ft.Row(spacing=4, height=48)
-    name_field = ft.TextField(
-        hint_text="Palette name", dense=True, expand=True, max_length=40,
-    )
-    save_button = ft.FilledButton(
-        "Save palette", icon=ft.Icons.SAVE_OUTLINED,
-        on_click=lambda e: save_current(),
-    )
     saved_empty = ft.Text("No palettes saved yet.", italic=True)
     saved_title = ft.Text(size=18, weight=ft.FontWeight.BOLD)
+
+    def toggle_theme(e):
+        page.theme_mode = (ft.ThemeMode.DARK if e.control.value
+                           else ft.ThemeMode.LIGHT)
+        page.update()
+
+    theme_switch = ft.Switch(
+        label="Dark mode",
+        value=getattr(page, "theme_mode", None) == ft.ThemeMode.DARK,
+        on_change=toggle_theme,
+    )
     root = None
+    list_view = None
 
     def set_status(message: str):
         status.value = message
@@ -37,32 +76,14 @@ def build(palette, page: ft.Page) -> ft.Control:
     def render():
         colors = list(palette.colors)
         current_count.value = f"{len(colors)} of {MAX_COLORS} colors"
-        save_button.disabled = not colors
-        current_swatches.controls = [
-            ft.Container(
-                expand=1,
-                height=44,
-                bgcolor=color,
-                tooltip=f"Remove {color}",
-                border=ft.Border.all(1, ft.Colors.BLACK_12),
-                on_click=lambda e, color=color: palette.remove(color),
-            )
-            for color in colors
-        ]
-        if not colors:
-            current_swatches.controls = [
-                ft.Text("Your palette is empty. Add colors from Color Wheel or Upload.",
-                        italic=True, color=ft.Colors.GREY_700)
-            ]
         saved_title.value = f"Saved palettes ({len(saved_palettes)})"
         saved_empty.visible = not saved_palettes
         if root is not None:
-            root.controls = [
-                ft.Text("Home", size=22, weight=ft.FontWeight.BOLD),
-                saved_title,
-                saved_empty,
-                *build_saved_rows(),
-                ft.Divider(height=1),
+            list_view.controls = [
+                ft.Row(
+                    [ft.Text("Home", size=22, weight=ft.FontWeight.BOLD), theme_switch],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
                 ft.Row(
                     [
                         ft.Text("Current palette", size=18, weight=ft.FontWeight.BOLD),
@@ -71,8 +92,11 @@ def build(palette, page: ft.Page) -> ft.Control:
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 ),
-                current_swatches,
-                ft.Row([name_field, save_button], spacing=8, wrap=True),
+                build_current_palette_preview(colors),
+                ft.Divider(height=1),
+                saved_title,
+                saved_empty,
+                *build_saved_rows(),
                 status,
             ]
             try:
@@ -80,20 +104,20 @@ def build(palette, page: ft.Page) -> ft.Control:
             except Exception:
                 pass
 
-    def save_current():
-        if not palette.colors:
-            set_status("Add colors before saving a palette.")
+    def rename_saved(index: int, name: str):
+        name = name.strip()
+        if not name or name == saved_palettes[index]["name"]:
+            render()
             return
-        name = (name_field.value or "").strip() or next_palette_name(saved_palettes)
-        saved_palettes.insert(0, {"name": name, "colors": list(palette.colors)})
+        old_name = saved_palettes[index]["name"]
+        saved_palettes[index]["name"] = name
         try:
             save_palettes(saved_palettes)
         except OSError:
-            saved_palettes.pop(0)
-            set_status("Couldn't save palette to disk.")
+            saved_palettes[index]["name"] = old_name
+            set_status("Couldn't save the renamed palette to disk.")
             return
-        name_field.value = ""
-        set_status(f"Saved {name}.")
+        set_status(f"Renamed palette to {name}.")
         render()
 
     def on_saved_palettes_changed(items):
@@ -103,11 +127,6 @@ def build(palette, page: ft.Page) -> ft.Control:
     def use_saved(item):
         palette.set(item["colors"])
         set_status(f"Loaded {item['name']} into the current palette.")
-
-    def add_saved(item):
-        for color in item["colors"]:
-            palette.add(color)
-        set_status(f"Added colors from {item['name']}.")
 
     def delete_saved(index: int):
         deleted = saved_palettes.pop(index)
@@ -123,6 +142,47 @@ def build(palette, page: ft.Page) -> ft.Control:
     def build_saved_rows():
         rows = []
         for index, item in enumerate(saved_palettes):
+            name_text = ft.Text(item["name"], weight=ft.FontWeight.W_500)
+            name_field = ft.TextField(
+                value=item["name"], dense=True, width=240, max_length=40,
+                visible=False,
+            )
+            rename_button = ft.IconButton(
+                icon=ft.Icons.EDIT_OUTLINED,
+                tooltip="Rename palette",
+                icon_size=16,
+            )
+            save_name_button = ft.IconButton(
+                icon=ft.Icons.CHECK,
+                tooltip="Save name",
+                icon_size=16,
+                visible=False,
+            )
+
+            def start_rename(e, name_text=name_text, name_field=name_field,
+                             rename_button=rename_button,
+                             save_name_button=save_name_button):
+                name_text.visible = False
+                rename_button.visible = False
+                name_field.visible = True
+                save_name_button.visible = True
+                try:
+                    root.update()
+                except Exception:
+                    pass
+
+            def finish_rename(e, index=index, name_field=name_field):
+                rename_saved(index, name_field.value or "")
+
+            def export_handler(item=item):
+                 async def on_click(e):
+                     await export_saved(item)
+                 return on_click
+
+            rename_button.on_click = start_rename
+            save_name_button.on_click = finish_rename
+            name_field.on_submit = finish_rename
+
             swatches = ft.Row(
                 [
                     ft.Container(
@@ -140,7 +200,16 @@ def build(palette, page: ft.Page) -> ft.Control:
                         [
                             ft.Column(
                                 [
-                                    ft.Text(item["name"], weight=ft.FontWeight.W_500),
+                                    ft.Row(
+                                        [
+                                            name_text,
+                                            rename_button,
+                                            name_field,
+                                            save_name_button,
+                                        ],
+                                        spacing=2,
+                                        tight=True,
+                                    ),
                                     swatches,
                                     ft.Text(f"List of {len(item['colors'])} colors", size=11,
                                             color=ft.Colors.GREY_700),
@@ -148,20 +217,16 @@ def build(palette, page: ft.Page) -> ft.Control:
                                 spacing=3,
                                 expand=True,
                             ),
-                            ft.IconButton(
-                                icon=ft.Icons.CHECK,
-                                tooltip="Replace current palette",
+                            ft.TextButton(
+                                "Replace",
+                                icon=ft.Icons.SWAP_HORIZ,
+                                tooltip="Replace current palette with this palette",
                                 on_click=lambda e, item=item: use_saved(item),
                             ),
                             ft.IconButton(
-                                icon=ft.Icons.ADD,
-                                tooltip="Add colors to current palette",
-                                on_click=lambda e, item=item: add_saved(item),
-                            ),
-                            ft.IconButton(
                                 icon=ft.Icons.DOWNLOAD,
-                                tooltip="Export palette",
-                                on_click=lambda e, item=item: export_saved(item),
+                                tooltip="Download palette as JPG",
+                                on_click=export_handler(),
                             ),
                             ft.IconButton(
                                 icon=ft.Icons.DELETE_OUTLINE,
@@ -181,23 +246,94 @@ def build(palette, page: ft.Page) -> ft.Control:
                 rows.append(ft.Divider(height=1))
         return rows
 
+    def build_current_palette_preview(colors: list[str]) -> ft.Control:
+        if not colors:
+            preview = ft.Container(
+                content=ft.Text(
+                    spans=[
+                        ft.TextSpan("Your palette is empty. Add colors from "),
+                        ft.TextSpan(
+                            "Color Wheel",
+                            style=ft.TextStyle(
+                                color=ft.Colors.PRIMARY,
+                                decoration=ft.TextDecoration.UNDERLINE,
+                            ),
+                            on_click=lambda e: navigate("Color Wheel")
+                            if navigate else None,
+                        ),
+                        ft.TextSpan(" or "),
+                        ft.TextSpan(
+                            "Upload",
+                            style=ft.TextStyle(
+                                color=ft.Colors.PRIMARY,
+                                decoration=ft.TextDecoration.UNDERLINE,
+                            ),
+                            on_click=lambda e: navigate("Upload")
+                            if navigate else None,
+                        ),
+                        ft.TextSpan("."),
+                    ],
+                    italic=True,
+                ),
+                height=24,
+                alignment=ft.Alignment(-1, 0),
+            )
+            return ft.Row(
+                [preview, build_add_colors_button()],
+                spacing=8,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                wrap=True,
+            )
+
+        return ft.Row(
+            [
+                swatch(
+                    color,
+                    size=44,
+                    on_click=lambda e, color=color: palette.remove(color),
+                )
+                for color in colors
+            ] + [build_add_colors_button()],
+            spacing=6,
+            wrap=True,
+        )
+
+    def build_add_colors_button() -> ft.Control:
+        return ft.TextButton(
+            "Add colors",
+            icon=ft.Icons.ADD,
+            tooltip="Open Color Wheel to add colors",
+            on_click=lambda e: navigate("Color Wheel") if navigate else None,
+        )
+
     async def export_saved(item):
         safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", item["name"]).strip("._")
         safe_name = safe_name or "palette"
-        content = "\n".join(item["colors"]) + "\n"
-        await picker.save_file(
-            dialog_title="Export palette",
-            file_name=f"{safe_name}.txt",
-            allowed_extensions=["txt"],
-            src_bytes=content.encode("utf-8"),
-        )
+        content = palette_jpeg(item["name"], item["colors"])
+        try:
+            destination = await picker.save_file(
+                dialog_title="Download palette as JPG",
+                file_name=f"{safe_name}.jpg",
+                file_type=ft.FilePickerFileType.CUSTOM,
+                allowed_extensions=["jpg", "jpeg"],
+                src_bytes=content,
+            )
+        except Exception:
+            set_status(f"Couldn't download {item['name']} as JPG.")
+            return
+        if destination:
+            set_status(f"Downloaded {item['name']} as JPG.")
 
     palette.subscribe(render)
-    root = ft.ListView(
+    list_view = ft.Column(
         controls=[],
         spacing=12,
-        expand=True,
+        tight=True,
         scroll=ft.ScrollMode.AUTO,
+    )
+    root = ft.Container(
+        content=list_view,
+        expand=True,
     )
     subscribe_palettes(on_saved_palettes_changed)
     render()

@@ -30,3 +30,23 @@ def swatch(hex_color: str, selected: bool = False, on_click=None,
         content=ft.Stack([body, x_button], width=size, height=size),
         on_hover=on_hover,
     )
+
+def _badge(icon, tooltip: str, on_click, *, visible: bool = True, size: int = 18):
+    return ft.Container(
+        width=size, height=size, border_radius=size / 2,
+        bgcolor=ft.Colors.WHITE, border=ft.Border.all(1, "#888888"),
+        alignment=ft.Alignment(0, 0), tooltip=tooltip, on_click=on_click,
+        visible=visible, content=ft.Icon(icon, size=size - 6, color="#222222"),
+    )
+
+
+def addable_swatch(hex_color: str, palette, size: int = 56, on_click=None,
+                   selected: bool = False):
+    """Swatch with a + button in its corner; clicking the swatch also adds it by default."""
+    def add(e):
+        palette.add(hex_color)
+
+    plus = _badge(ft.Icons.ADD, "Add to palette", add)
+    plus.bottom, plus.right = 0, 0
+    return ft.Stack([swatch(hex_color, selected, on_click or add, size=size), plus],
+                    width=size, height=size)
