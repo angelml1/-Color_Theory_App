@@ -1,0 +1,12 @@
+[project]
+name = "color-theory-app"
+version = "0.1.0"
+description = "Color palette extractor"
+requires-python = ">=3.10"
+dependencies = [
+    "flet==1.0.5",
+    "flet-color-pickers==1.0.5",
+    "numpy>=1.26",
+    "Pillow>=10.1",
+    "scipy>=1.11",
+]
