@@ -25,63 +25,63 @@ Picking colors is hard. A palette can look great to the person who made it and s
 
 ### Video Demo
 <p align="center">
-  <video src="https://github.com/user-attachments/assets/802fd49b-503a-43e2-8974-a0aa7de7ec7d" width="80%" height="100%" controls></video>
+  <video src="[https://github.com/user-attachments/assets/802fd49b-503a-43e2-8974-a0aa7de7ec7d](https://github.com/user-attachments/assets/58e62034-ea0f-4691-afa1-6816f2b8fcfd)" width="80%" height="100%" controls></video>
 </p>
 
 ### App Screenshots
 
 Home Page - landing page and palette library
 <p align="center">
-  <img src="images\home_page.png" alt="Screenshot of app home page" width="500">
+  <img src="images\home_page.png" alt="Screenshot of app home page" width="800">
 </p>
 
 Image Upload Page - upload an image to extract colors for a palette
 <p align="center">
-  <img src="images\image_upload_sample.png" alt="Screenshot of app image upload page in sampling mode" width="500">
+  <img src="images\image_upload_sample.png" alt="Screenshot of app image upload page in sampling mode" width="800">
 </p>
 <p align="center">
-  <img src="images\image_upload_extract.png" alt="Screenshot of app image upload page in extraction mode" width="500">
+  <img src="images\image_upload_extract.png" alt="Screenshot of app image upload page in extraction mode" width="800">
 </p>
 
 Color Wheel Page - using color harmonies, manually build a palette one-by-one or generate a whole palette
 <p align="center">
-  <img src="images\color_wheel_manual.png" alt="Screenshot of app color wheel page in manual mode" width="500">
+  <img src="images\color_wheel_manual.png" alt="Screenshot of app color wheel page in manual mode" width="800">
 </p>
 <p align="center">
-  <img src="images\color_wheel_generate.png" alt="Screenshot of app color wheel page in generate mode" width="500">
+  <img src="images\color_wheel_generate.png" alt="Screenshot of app color wheel page in generate mode" width="800">
 </p>
 
 Sandbox Page - explore how your palette appears in different situations
 <p align="center">
-  <img src="images\sandbox_surround.png" alt="Screenshot of app sandbox page in surround mode" width="500">
+  <img src="images\sandbox_surround.png" alt="Screenshot of app sandbox page in surround mode" width="800">
 </p>
 <p align="center">
-  <img src="images\sandbox_match.png" alt="Screenshot of app sandbox page in match mode" width="500">
+  <img src="images\sandbox_match.png" alt="Screenshot of app sandbox page in match mode" width="800">
 </p>
 <p align="center">
-  <img src="images\sandbox_glow.png" alt="Screenshot of app sandbox page in glow mode" width="500">
+  <img src="images\sandbox_glow.png" alt="Screenshot of app sandbox page in glow mode" width="800">
 </p>
 <p align="center">
-  <img src="images\sandbox_light_shadow.png" alt="Screenshot of app sandbox page in light & shadow mode" width="500">
+  <img src="images\sandbox_light_shadow.png" alt="Screenshot of app sandbox page in light & shadow mode" width="800">
 </p>
 <p align="center">
-  <img src="images\sandbox_relight.png" alt="Screenshot of app sandbox page in relight mode" width="500">
+  <img src="images\sandbox_relight.png" alt="Screenshot of app sandbox page in relight mode" width="800">
 </p>
 
 Accessibility Page - check color contrast and run vision impairment simulations
 <p align="center">
-  <img src="images\accessibility_contrast.png" alt="Screenshot of app accessibility page in contrast tab" width="500">
+  <img src="images\accessibility_contrast.png" alt="Screenshot of app accessibility page in contrast tab" width="800">
 </p>
 <p align="center">
-  <img src="images\accessibility_vision_1.png" alt="Screenshot of app accessibility page in vision tab with color blindness simulation" width="500">
+  <img src="images\accessibility_vision_1.png" alt="Screenshot of app accessibility page in vision tab with color blindness simulation" width="800">
 </p>
 <p align="center">
-  <img src="images\accessibility_vision_2.png" alt="Screenshot of app accessibility page in vision tab with color blindness and low contrast vision simulation" width="500">
+  <img src="images\accessibility_vision_2.png" alt="Screenshot of app accessibility page in vision tab with color blindness and low contrast vision simulation" width="800">
 </p>
 
 clicking a color swatch from the color palette for color details
 <p align="center">
-  <img src="images\color_details.png" alt="Screenshot of app when a swatch on the color palette is clicked on" width="500">
+  <img src="images\color_details.png" alt="Screenshot of app when a swatch on the color palette is clicked on" width="800">
 </p>
 
 ## Getting started
