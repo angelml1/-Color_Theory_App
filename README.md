@@ -24,9 +24,7 @@ Picking colors is hard. A palette can look great to the person who made it and s
 ## App Demo
 
 ### Video Demo
-<p align="center">
-  <video src="[https://github.com/user-attachments/assets/802fd49b-503a-43e2-8974-a0aa7de7ec7d](https://github.com/user-attachments/assets/58e62034-ea0f-4691-afa1-6816f2b8fcfd)" width="80%" height="100%" controls></video>
-</p>
+[video demo](https://github.com/user-attachments/assets/58e62034-ea0f-4691-afa1-6816f2b8fcfd)
 
 ### App Screenshots
 
